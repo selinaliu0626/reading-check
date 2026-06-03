@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reading and Listening Task Tracker</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <section id="auth-screen" class="auth-screen">
+      <div class="auth-intro">
+        <p class="eyebrow">Reading tracker</p>
+        <h1>Start with your account.</h1>
+        <p>
+          Register once, then log in to keep your reading days, selected level, and finished tasks stored on the backend.
+        </p>
+      </div>
+
+      <div class="auth-card-grid">
+        <form id="register-form" class="auth-card">
+          <p class="eyebrow">New user</p>
+          <h2>Register</h2>
+          <label class="field" for="register-username">
+            <span>Username</span>
+            <input id="register-username" name="username" type="text" maxlength="40" autocomplete="username" required />
+          </label>
+          <label class="field" for="register-password">
+            <span>Password</span>
+            <input id="register-password" name="password" type="password" minlength="4" autocomplete="new-password" required />
+          </label>
+          <button class="primary-button" type="submit">Create account</button>
+        </form>
+
+        <form id="login-form" class="auth-card">
+          <p class="eyebrow">Existing user</p>
+          <h2>Log in</h2>
+          <label class="field" for="login-username">
+            <span>Username</span>
+            <input id="login-username" name="username" type="text" maxlength="40" autocomplete="username" required />
+          </label>
+          <label class="field" for="login-password">
+            <span>Password</span>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+          </label>
+          <button class="primary-button secondary-button" type="submit">Log in</button>
+        </form>
+      </div>
+
+      <p id="auth-message" class="auth-message" role="status"></p>
+    </section>
+
+    <main id="app-shell" class="app-shell is-hidden">
+      <section class="hero" aria-labelledby="app-title">
+        <div class="hero-copy">
+          <div class="hero-topline">
+            <p class="eyebrow">Level based study tracker</p>
+            <button id="logout-button" class="text-button" type="button">Log out</button>
+          </div>
+          <h1 id="app-title">Welcome</h1>
+          <div class="hero-stats">
+            <p id="reading-days" class="hero-text">You have been reading for 0 days.</p>
+            <p id="weekly-points" class="hero-text">You earned 0 points this week.</p>
+            <p id="monthly-points" class="hero-text">You earned 0 points this month.</p>
+          </div>
+        </div>
+        <div class="hero-panel" aria-live="polite">
+          <span class="panel-label">Current level</span>
+          <strong id="hero-level">Loading level</strong>
+          <span id="hero-progress">0 of 0 articles complete</span>
+        </div>
+      </section>
+
+      <section class="controls" aria-label="Tracker controls">
+        <label class="field level-field" for="level-select">
+          <span>Choose level</span>
+          <select id="level-select"></select>
+        </label>
+
+        <label class="field search-field" for="search-input">
+          <span>Search articles</span>
+          <input id="search-input" type="search" placeholder="Search title, keyword, topic..." autocomplete="off" />
+        </label>
+      </section>
+
+      <section class="summary-grid" aria-label="Level summary">
+        <button id="points-card" class="summary-card points-card" type="button">
+          <span>Earned Points</span>
+          <strong id="points-count">0</strong>
+          <em>View history</em>
+        </button>
+        <article class="summary-card">
+          <span>Unfinished</span>
+          <strong id="unfinished-count">0</strong>
+        </article>
+        <article class="summary-card">
+          <span>Finished</span>
+          <strong id="finished-count">0</strong>
+        </article>
+        <article class="summary-card">
+          <span>Tasks Done</span>
+          <strong id="task-count">0/0</strong>
+        </article>
+      </section>
+
+      <section id="points-page" class="points-page task-section is-hidden" aria-labelledby="points-history-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Points ledger</p>
+            <h2 id="points-history-title">Points History</h2>
+          </div>
+          <button id="back-to-tasks-button" class="text-button" type="button">Back to tasks</button>
+        </div>
+        <div id="admin-panel" class="admin-panel is-hidden">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Admin</p>
+              <h2>User Points</h2>
+            </div>
+            <button id="refresh-admin-button" class="text-button" type="button">Refresh</button>
+          </div>
+          <label class="field admin-user-field" for="admin-user-select">
+            <span>Select user</span>
+            <select id="admin-user-select"></select>
+          </label>
+          <div id="admin-bonus-list" class="admin-bonus-list"></div>
+        </div>
+        <div id="points-history-list" class="points-history-list"></div>
+      </section>
+
+      <section id="tasks-page" class="task-columns" aria-live="polite">
+        <div class="task-section">
+          <div class="section-heading">
+            <p class="eyebrow">To finish</p>
+            <h2>Unfinished Articles</h2>
+          </div>
+          <div id="unfinished-list" class="article-list"></div>
+        </div>
+
+        <div class="task-section finished-section">
+          <div class="section-heading">
+            <p class="eyebrow">Completed</p>
+            <h2>Finished Articles</h2>
+          </div>
+          <div id="finished-list" class="article-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

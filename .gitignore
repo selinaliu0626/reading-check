@@ -1,0 +1,5 @@
+node_modules/
+.idea/
+data/database.json
+data/database.json.tmp
+.DS_Store

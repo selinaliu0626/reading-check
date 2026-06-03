@@ -1,0 +1,11 @@
+{
+  "name": "taskTracker",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "check": "node --check index.js && node --check public/app.js"
+  },
+  "private": true
+}
