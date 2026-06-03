@@ -80,6 +80,35 @@
           <span>Search articles</span>
           <input id="search-input" type="search" placeholder="Search title, keyword, topic..." autocomplete="off" />
         </label>
+
+        <details class="manual-article-panel">
+          <summary>
+            <span>Add article manually</span>
+            <b>Add to the selected level</b>
+          </summary>
+          <form id="manual-article-form" class="manual-article-form">
+            <label class="field" for="manual-article-title">
+              <span>Title</span>
+              <input id="manual-article-title" name="title" type="text" maxlength="120" required />
+            </label>
+            <label class="field" for="manual-article-topic">
+              <span>Topic</span>
+              <input id="manual-article-topic" name="topic" type="text" maxlength="40" placeholder="Science, History, Technology..." required />
+            </label>
+            <label class="field manual-keywords-field" for="manual-article-keywords">
+              <span>Keywords</span>
+              <input id="manual-article-keywords" name="keywords" type="text" maxlength="220" placeholder="Comma-separated keywords" required />
+            </label>
+            <label class="field manual-summary-field" for="manual-article-summary">
+              <span>Summary</span>
+              <textarea id="manual-article-summary" name="summary" rows="3" maxlength="280" placeholder="Short description of what the student should practice." required></textarea>
+            </label>
+            <div class="manual-article-actions">
+              <p id="manual-article-message" class="manual-article-message" role="status"></p>
+              <button class="primary-button" type="submit">Add article</button>
+            </div>
+          </form>
+        </details>
       </section>
 
       <section class="summary-grid" aria-label="Level summary">

@@ -285,6 +285,94 @@ function articleExists(database, articleId) {
   return database.levels.some((level) => level.articles.some((article) => article.id === articleId));
 }
 
+function findLevel(databaseLevels, levelId) {
+  return databaseLevels.find((level) => level.id === levelId) || null;
+}
+
+function createManualArticle(database, payload) {
+  const levelId = String(payload.levelId || '').trim();
+  const title = String(payload.title || '').trim();
+  const topic = String(payload.topic || '').trim();
+  const summary = String(payload.summary || '').trim();
+  const keywords = normalizeKeywords(payload.keywords);
+  const level = findLevel(database.levels, levelId);
+
+  if (!level) {
+    return { error: 'Selected level does not exist.' };
+  }
+
+  if (!title || title.length > 120) {
+    return { error: 'Article title must be 1 to 120 characters.' };
+  }
+
+  if (!topic || topic.length > 40) {
+    return { error: 'Topic must be 1 to 40 characters.' };
+  }
+
+  if (!summary || summary.length > 280) {
+    return { error: 'Summary must be 1 to 280 characters.' };
+  }
+
+  if (!keywords.length) {
+    return { error: 'Add at least one keyword.' };
+  }
+
+  const article = {
+    id: createUniqueArticleId(database.levels, title),
+    title,
+    topic,
+    keywords,
+    summary,
+    addedAt: new Date().toISOString(),
+  };
+
+  level.articles.push(article);
+
+  return { article, level };
+}
+
+function normalizeKeywords(value) {
+  const source = Array.isArray(value) ? value.join(',') : String(value || '');
+
+  return Array.from(
+    new Set(
+      source
+        .split(',')
+        .map((keyword) => keyword.trim())
+        .filter(Boolean)
+        .slice(0, 8),
+    ),
+  ).map((keyword) => keyword.slice(0, 32));
+}
+
+function createUniqueArticleId(databaseLevels, title) {
+  const baseId = `manual-${slugify(title) || 'article'}`;
+
+  if (!articleIdInLevels(databaseLevels, baseId)) {
+    return baseId;
+  }
+
+  let candidate = '';
+
+  do {
+    candidate = `${baseId}-${crypto.randomUUID().slice(0, 8)}`;
+  } while (articleIdInLevels(databaseLevels, candidate));
+
+  return candidate;
+}
+
+function articleIdInLevels(databaseLevels, articleId) {
+  return databaseLevels.some((level) => level.articles.some((article) => article.id === articleId));
+}
+
+function slugify(value) {
+  return String(value || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+}
+
 function countWords(text) {
   return String(text || '').trim().split(/\s+/).filter(Boolean).length;
 }
@@ -819,7 +907,14 @@ async function handleApi(req, res) {
 
       user.selectedLevelId = selectedLevelId;
       writeDatabase(database);
-      sendJson(res, 200, { user: { id: user.id, username: user.username, selectedLevelId: user.selectedLevelId } });
+      sendJson(res, 200, {
+        user: {
+          id: user.id,
+          username: user.username,
+          role: user.role,
+          selectedLevelId: user.selectedLevelId,
+        },
+      });
     } catch (error) {
       sendJson(res, 400, { error: error.message });
     }
@@ -877,6 +972,37 @@ async function handleApi(req, res) {
         activityDates: user.activityDates,
         pointEvents: user.pointEvents,
         pointsSummary: getPointsSummary(user),
+      });
+    } catch (error) {
+      sendJson(res, 400, { error: error.message });
+    }
+
+    return true;
+  }
+
+  if (method === 'POST' && requestUrl.pathname === '/api/articles') {
+    try {
+      const payload = await readRequestJson(req);
+      const database = readDatabase();
+      const user = getSessionUser(req, database);
+
+      if (!user) {
+        sendJson(res, 401, { error: 'Log in first.' });
+        return true;
+      }
+
+      const result = createManualArticle(database, payload);
+
+      if (result.error) {
+        sendJson(res, 400, { error: result.error });
+        return true;
+      }
+
+      writeDatabase(database);
+      sendJson(res, 201, {
+        article: result.article,
+        levelId: result.level.id,
+        levels: database.levels,
       });
     } catch (error) {
       sendJson(res, 400, { error: error.message });

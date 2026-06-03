@@ -23,6 +23,8 @@ const elements = {
   monthlyPoints: document.querySelector('#monthly-points'),
   levelSelect: document.querySelector('#level-select'),
   searchInput: document.querySelector('#search-input'),
+  manualArticleForm: document.querySelector('#manual-article-form'),
+  manualArticleMessage: document.querySelector('#manual-article-message'),
   unfinishedList: document.querySelector('#unfinished-list'),
   finishedList: document.querySelector('#finished-list'),
   pointsCount: document.querySelector('#points-count'),
@@ -158,7 +160,8 @@ function matchesSearch(article) {
     return true;
   }
 
-  const searchableText = [article.title, article.topic, article.summary, ...article.keywords]
+  const keywords = Array.isArray(article.keywords) ? article.keywords : [];
+  const searchableText = [article.title, article.topic, article.summary, ...keywords]
     .join(' ')
     .toLowerCase();
 
@@ -402,12 +405,13 @@ function renderArticleList(articles, isFinishedSection) {
 function renderArticleCard(article) {
   const articleState = getArticleState(article.id);
   const finishedClass = isArticleFinished(article.id) ? ' is-finished' : '';
+  const keywords = Array.isArray(article.keywords) ? article.keywords : [];
 
   return `
     <article class="article-card${finishedClass}">
       <div class="article-meta">
         <span class="pill">${escapeHtml(article.topic)}</span>
-        <span class="pill">${escapeHtml(article.keywords.slice(0, 2).join(' / '))}</span>
+        <span class="pill">${escapeHtml(keywords.slice(0, 2).join(' / '))}</span>
       </div>
       <h3>${escapeHtml(article.title)}</h3>
       <p>${escapeHtml(article.summary)}</p>
@@ -547,6 +551,41 @@ async function submitArticleResponse(form) {
   }
 }
 
+async function submitManualArticle(form) {
+  const submitButton = form.querySelector('button[type="submit"]');
+  const formData = new FormData(form);
+  const articlePayload = {
+    levelId: state.activeLevelId,
+    title: String(formData.get('title') || '').trim(),
+    topic: String(formData.get('topic') || '').trim(),
+    keywords: String(formData.get('keywords') || '').trim(),
+    summary: String(formData.get('summary') || '').trim(),
+  };
+
+  elements.manualArticleMessage.textContent = '';
+  submitButton.disabled = true;
+
+  try {
+    const payload = await fetchJson('/api/articles', {
+      method: 'POST',
+      body: JSON.stringify(articlePayload),
+    });
+
+    state.levels = payload.levels || state.levels;
+    state.activeLevelId = payload.levelId || state.activeLevelId;
+    state.query = '';
+    elements.searchInput.value = '';
+    renderLevelOptions();
+    render();
+    form.reset();
+    elements.manualArticleMessage.textContent = `Added "${payload.article?.title || articlePayload.title}" to this level.`;
+  } catch (error) {
+    elements.manualArticleMessage.textContent = error.message;
+  } finally {
+    submitButton.disabled = false;
+  }
+}
+
 async function saveSelectedLevel(selectedLevelId) {
   try {
     const payload = await fetchJson('/api/selected-level', {
@@ -635,6 +674,11 @@ function bindEvents() {
   elements.loginForm.addEventListener('submit', (event) => {
     event.preventDefault();
     submitAuthForm(elements.loginForm, '/api/login');
+  });
+
+  elements.manualArticleForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    submitManualArticle(elements.manualArticleForm);
   });
 
   elements.logoutButton.addEventListener('click', () => {
